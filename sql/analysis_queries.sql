@@ -65,7 +65,39 @@ WHERE status = 'DELIVERED'
   AND created_at_ist >= '2026-09-28'
 GROUP BY hour_band
 ORDER BY hour_band;
+--Contribution Margin per Order: Day vs Night
 
+SELECT
+    hour_band,
+    COUNT(*) AS total_orders,
+    ROUND(SUM(net_revenue), 2) AS total_net_revenue,
+    ROUND(SUM(rider_cost), 2) AS total_rider_cost,
+    ROUND(SUM(packaging_cost), 2) AS total_packaging_cost,
+    ROUND(
+        SUM(contribution_before_store_cost)
+        - CASE
+            WHEN hour_band = 'Night' THEN 2097600
+            ELSE 0
+          END,
+        2
+    ) AS total_contribution,
+    ROUND(
+        (
+            SUM(contribution_before_store_cost)
+            - CASE
+                WHEN hour_band = 'Night' THEN 2097600
+                ELSE 0
+              END
+        ) / NULLIF(COUNT(*), 0),
+        2
+    ) AS contribution_per_order
+FROM orders_clean
+WHERE status = 'DELIVERED'
+  AND is_test = FALSE
+  AND created_at_ist >= '2026-09-28'
+  AND created_at_ist < '2026-11-24'
+GROUP BY hour_band
+ORDER BY hour_band;
 -- Night Repeat Customer Rate Since Launch
 
 WITH night_customer_orders AS (
