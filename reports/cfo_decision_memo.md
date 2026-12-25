@@ -1,56 +1,66 @@
-
 # Zippto Night Owl – CFO Decision Memo
 
-**Subject:** Financial Performance of Midnight–4 AM Delivery  
+**Subject:** Night-delivery economics and free-delivery test  
 **Analysis Period:** September 28 – November 23, 2026
 
 ## 1. Executive Decision
 
-**Recommendation: Do not scale the current late-night model or continue blanket free delivery in its present form.**
+**Recommendation: Do not scale the current midnight-to-4 AM model uniformly, and do not introduce universal free delivery.**
 
-Late-night delivery generates demand, but the current unit economics are negative after allocating fixed night store costs. Zippto should optimize the operating model and test targeted changes before expanding the service.
+Retain the service selectively while fixing city-level economics and validating incentives through a tighter experiment.
 
-## 2. Three Key Findings
+| Key Metric | Result |
+|---|---:|
+| Night Contribution Margin / Order | -₹22.78 |
+| Total Night Contribution Margin | -₹6.68 lakh |
+| Night Repeat Customer Rate | 85.72% |
+| Night Order Share | 16.89% |
 
-### Finding 1: Night operations are currently loss-making
+## 2. What the Evidence Says
 
-- Day contribution margin per order: ₹97.17
-- Night contribution margin per order: -₹22.78
-- Total Night contribution margin: -₹6,68,313
+### Finding 1: Demand and retention are real
 
-### Finding 2: Night demand exists, but order economics are weaker
+Night accounts for 29,343 of 173,726 delivered orders since launch (16.89%). The observed night repeat customer rate is 85.72% (7,687 of 8,968 customers).
 
-- Night delivered orders: 29,343
-- Night share of delivered orders: 16.89%
-- Night AOV: ₹475.08
-- Day AOV: ₹575.30
+### Finding 2: Service quality is stronger, but baskets are smaller
+
 - Night on-time delivery: 80.31%
 - Day on-time delivery: 66.58%
+- Night AOV: ₹475.08
+- Day AOV: ₹575.30
 
-### Finding 3: Free delivery increases observed order frequency, but profitability is weaker
+### Finding 3: The current cost model loses money overnight
 
-- Free-delivery group: 0.7467 night orders per assigned user
-- Control group: 0.6501 night orders per assigned user
+Night contribution is -₹668,313.43, or -₹22.78 per delivered night order, after rider, packaging and fixed night-store costs.
+
+The weakest cities are:
+- Hyderabad: -₹53.96 per order
+- Gurugram: -₹52.41 per order
+
+### Finding 4: Free delivery increased order frequency, not proven conversion
+
+- Free Delivery: 0.7467 night orders per assigned user
+- Control: 0.6501 night orders per assigned user
 - Observed lift: +14.85%
-- Conversion difference: +0.35 percentage points
-- Statistical significance: Not significant (p = 0.3773)
-- Contribution before fixed store costs: ₹37.26 per free-delivery order vs ₹61.98 per control order.
+- Conversion difference: +0.3531 percentage points
+- Statistical significance: Not significant (p = 0.3773; 95% CI includes zero)
+- Free Delivery contribution before fixed store costs: ₹37.26 per order
+- Control contribution before fixed store costs: ₹61.98 per order
 
-## 3. Risks and Limitations
+## 3. Recommended Actions
 
-- Fixed night store costs make the overall night model unprofitable.
-- Free delivery reduces contribution per order.
-- The experiment's conversion improvement is not statistically significant.
-- The novelty effect may not translate into sustained long-term demand.
-- Refund-related costs are not fully incorporated into the current contribution-margin calculation.
+1. **City Economics:** Prioritize Hyderabad and Gurugram; review rider utilization, staffing, order density and cost per operating night.
+2. **Store Utilization:** Review zero-order store-nights and adjust coverage or opening hours where justified.
+3. **Refund & Basket Quality:** Investigate refund reasons, order accuracy, substitutions and opportunities to improve basket value.
+4. **Follow-up Experiment:** Predefine duration, sample size and guardrails; judge incentives on incremental contribution and retention, not order frequency alone.
 
-## 4. Recommended Next Steps
+## 4. Risks and Interpretation
 
-1. Avoid blanket free delivery for all night customers.
-2. Review operating economics in Hyderabad and Gurugram.
-3. Optimize store-night utilization and operating costs.
-4. Run a targeted experiment before considering expansion.
+- Refund rates use the refund-row timestamp; reclassifying matched refunds by original-order time may change the Day/Night split.
+- Contribution uses modeled costs and does not fully deduct matched refund transactions.
+- Experiment conversion lift is statistically inconclusive.
+- The weekly fade is suggestive, not proof, of a novelty effect.
 
 ## Final CFO Conclusion
 
-Night delivery currently builds some customer activity, but it does not demonstrate sustainable profitability. Zippto should optimize the economics first and scale only when incremental demand produces positive contribution after fixed operating costs.
+Keep the customer proposition where it can be operated responsibly, but make contribution after all relevant costs the gate for expansion.
