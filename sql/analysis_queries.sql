@@ -10,14 +10,32 @@ WHERE status = 'DELIVERED'
 --City-wise Net GMV Since Launch 
 
 SELECT
-    city,
-    ROUND(SUM(gmv), 2) AS net_gmv
-FROM orders_clean
-WHERE status IN ('DELIVERED', 'REFUNDED')
-  AND is_test = FALSE
-  AND created_at_ist >= '2026-09-28'
-  AND created_at_ist < '2026-11-24'
-GROUP BY city
+    d.city,
+    ROUND(d.delivered_gmv - r.refunded_gmv, 2) AS net_gmv
+FROM (
+    SELECT
+        city,
+        SUM(gmv) AS delivered_gmv
+    FROM orders_clean
+    WHERE status = 'DELIVERED'
+      AND is_test = 0
+      AND created_at_ist >= '2026-09-28'
+      AND created_at_ist < '2026-11-24'
+    GROUP BY city
+) d
+
+JOIN (
+    SELECT
+        city,
+        SUM(ABS(gmv)) AS refunded_gmv
+    FROM refund_orders
+    WHERE is_test = 0
+      AND created_at_ist >= '2026-09-28'
+      AND created_at_ist < '2026-11-24'
+    GROUP BY city
+) r
+    ON d.city = r.city
+
 ORDER BY net_gmv DESC;
 
 -- Night Orders Percentage Since Launch
@@ -162,51 +180,38 @@ ORDER BY ea.experiment_group;
 
 -- GMV-based Refund Rate: Day vs Night
 
+-- Uses refund-row timestamp, matching the final report methodology
+
 SELECT
-    hour_band,
-
-    SUM(
-        CASE
-            WHEN status = 'DELIVERED' THEN gmv
-            ELSE 0
-        END
-    ) AS delivered_gmv,
-
-    ABS(
-        SUM(
-            CASE
-                WHEN status = 'REFUNDED' THEN gmv
-                ELSE 0
-            END
-        )
-    ) AS refund_gmv,
-
+    d.hour_band,
+    ROUND(r.refunded_gmv, 2) AS refunded_gmv,
+    ROUND(d.delivered_gmv, 2) AS delivered_gmv,
     ROUND(
-        100.0 * ABS(
-            SUM(
-                CASE
-                    WHEN status = 'REFUNDED' THEN gmv
-                    ELSE 0
-                END
-            )
-        ) / NULLIF(
-            SUM(
-                CASE
-                    WHEN status = 'DELIVERED' THEN gmv
-                    ELSE 0
-                END
-            ), 0
-        ),
+        r.refunded_gmv * 100.0 / NULLIF(d.delivered_gmv, 0),
         2
-    ) AS refund_rate_percentage
-
-FROM orders_clean
-WHERE status IN ('DELIVERED', 'REFUNDED')
-  AND is_test = FALSE
-  AND created_at_ist >= '2026-09-28'
-  AND created_at_ist < '2026-11-24'
-GROUP BY hour_band
-ORDER BY hour_band;
+    ) AS refund_rate_pct
+FROM (
+    SELECT
+        hour_band,
+        SUM(gmv) AS delivered_gmv
+    FROM orders_clean
+    WHERE status = 'DELIVERED'
+      AND is_test = FALSE
+      AND created_at_ist >= '2026-09-28'
+      AND created_at_ist < '2026-11-24'
+    GROUP BY hour_band
+) d
+JOIN (
+    SELECT
+        hour_band,
+        SUM(ABS(gmv)) AS refunded_gmv
+    FROM refund_orders
+    WHERE is_test = FALSE
+      AND created_at_ist >= '2026-09-28'
+      AND created_at_ist < '2026-11-24'
+    GROUP BY hour_band
+) r
+    ON d.hour_band = r.hour_band;
 
 -- City-wise Night Contribution Margin
 
