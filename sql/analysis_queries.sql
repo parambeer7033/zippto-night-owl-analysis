@@ -7,20 +7,16 @@ FROM orders_clean
 WHERE status = 'DELIVERED'
   AND is_test = FALSE;
 
---City-wise Net GMV Since Launch
+--City-wise Net GMV Since Launch 
 
 SELECT
     city,
-    SUM(
-        CASE
-            WHEN status = 'DELIVERED' THEN gmv - discount
-            WHEN status = 'REFUNDED' THEN -(gmv - discount)
-            ELSE 0
-        END
-    ) AS net_gmv
+    ROUND(SUM(gmv), 2) AS net_gmv
 FROM orders_clean
-WHERE created_at_ist >= '2026-09-28'
+WHERE status IN ('DELIVERED', 'REFUNDED')
   AND is_test = FALSE
+  AND created_at_ist >= '2026-09-28'
+  AND created_at_ist < '2026-11-24'
 GROUP BY city
 ORDER BY net_gmv DESC;
 
@@ -144,19 +140,23 @@ SELECT
         END
     ) AS delivered_gmv,
 
-    SUM(
-        CASE
-            WHEN status = 'REFUNDED' THEN ABS(gmv)
-            ELSE 0
-        END
+    ABS(
+        SUM(
+            CASE
+                WHEN status = 'REFUNDED' THEN gmv
+                ELSE 0
+            END
+        )
     ) AS refund_gmv,
 
     ROUND(
-        100.0 * SUM(
-            CASE
-                WHEN status = 'REFUNDED' THEN ABS(gmv)
-                ELSE 0
-            END
+        100.0 * ABS(
+            SUM(
+                CASE
+                    WHEN status = 'REFUNDED' THEN gmv
+                    ELSE 0
+                END
+            )
         ) / NULLIF(
             SUM(
                 CASE
@@ -169,8 +169,10 @@ SELECT
     ) AS refund_rate_percentage
 
 FROM orders_clean
-WHERE is_test = FALSE
+WHERE status IN ('DELIVERED', 'REFUNDED')
+  AND is_test = FALSE
   AND created_at_ist >= '2026-09-28'
+  AND created_at_ist < '2026-11-24'
 GROUP BY hour_band
 ORDER BY hour_band;
 
